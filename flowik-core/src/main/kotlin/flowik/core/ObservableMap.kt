@@ -31,7 +31,7 @@ import kotlin.reflect.KProperty
  * Writes compare values with `equals`, so storing an equal value is not a
  * change. Entries keep insertion order.
  *
- * Also usable as a property delegate, exposing a plain [MutableMap] view whose
+ * Also, usable as a property delegate, exposing a plain [MutableMap] view whose
  * reads track like the methods above and whose mutations go back through this
  * instance:
  * ```kotlin

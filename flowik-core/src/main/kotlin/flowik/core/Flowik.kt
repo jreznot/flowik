@@ -45,6 +45,7 @@ fun observable(initial: Duration, name: String? = null): ObservableValue<Duratio
 fun <T : Any> observable(initial: T): ObservableEntity<T> = ObservableEntity(initial)
 
 /** Explicit alias — prefer [observable] for brevity. */
+@Suppress("unused")
 fun <T : Any> observableEntity(initial: T): ObservableEntity<T> = ObservableEntity(initial)
 
 // MobX's observable.ref / observable.struct, as delegated wrappers. Both keep the
@@ -298,7 +299,7 @@ fun <T> KProperty0<T>.asObservable(): MutableObservable<T> {
  * @throws IllegalArgumentException if [prop] has no delegate, or is delegated to
  *         something that is not a [ReadableObservable].
  */
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST", "unused")
 fun <T> unwrapReadable(prop: KProperty0<T>): ReadableObservable<T> {
     prop.isAccessible = true
     val delegate = prop.getDelegate()

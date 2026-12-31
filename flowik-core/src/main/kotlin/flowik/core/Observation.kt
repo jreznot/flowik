@@ -18,11 +18,11 @@ package flowik.core
  * ```
  *
  * Losing the last reader only counts once the batch, the flush of reactions or
- * the reaction run in progress is over, so a value that is dropped and read
+ * the reaction run in progress is over. So a value that is dropped and read
  * again within one pass — a reaction re-running, a screen rebuilt in the same
  * flush — fires neither hook.
  *
- * Listeners run untracked, so what they read does not become a dependency of
+ * Listener run untracked, so what they read does not become a dependency of
  * whatever reaction happened to trigger them. An exception thrown by one is
  * logged and does not stop the others. A listener should not write observables
  * synchronously — it runs in the middle of a reaction — but may start work that

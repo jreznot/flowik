@@ -1,7 +1,7 @@
 package flowik.core
 
 /**
- * A computed per argument — mobx-utils' `computedFn`.
+ * A computed per argument — mobx-utils `computedFn`.
  *
  * Called inside a reaction or a computed, `queueOf(deck)` evaluates [compute]
  * for that key through a [Computed] of its own, and caches it: other readers of
@@ -29,7 +29,7 @@ package flowik.core
  * else observes it is served from the cache.
  *
  * With `keepAlive = true`, entries are created on any call and kept — cached
- * and connected to their sources — until [dispose]. That trades memory for
+ * and connected to their sources — until [Disposable.dispose]. That trades memory for
  * never recomputing; keep the key space bounded.
  *
  * ### Keys
@@ -38,7 +38,7 @@ package flowik.core
  * an id, a data class, an [ObservableEntity] (equal by the value it was created
  * with). For several arguments, use the two-argument overload or a data class.
  *
- * @param keepAlive keep every entry until [dispose] instead of only while observed
+ * @param keepAlive keep every entry until [Disposable.dispose] instead of only while observed
  * @param equals    when given, an entry notifies its readers only when its result
  *                  changes by this comparer — the per-key [computedStruct] /
  *                  [computedRef]. Such entries re-evaluate eagerly, as those do.
@@ -50,14 +50,14 @@ fun <K, R> computedFn(
 ): ComputedFn<K, R> = ComputedFn(keepAlive, equals, compute)
 
 /**
- * The two-argument form of [computedFn]: one cached computation per pair of
+ * The two-argument form of [computedFn]: one cached computation per a pair of
  * arguments.
  */
 fun <A, B, R> computedFn(
     keepAlive: Boolean = false,
     equals: Comparer<R>? = null,
     compute: (A, B) -> R
-): ComputedFn2<A, B, R> = ComputedFn2(ComputedFn(keepAlive, equals) { (a, b): Pair<A, B> -> compute(a, b) })
+): ComputedFn2<A, B, R> = ComputedFn2(ComputedFn(keepAlive, equals) { [a, b]: Pair<A, B> -> compute(a, b) })
 
 /** See [computedFn]. Call it like a function; [dispose] drops every cached entry. */
 class ComputedFn<K, R> internal constructor(

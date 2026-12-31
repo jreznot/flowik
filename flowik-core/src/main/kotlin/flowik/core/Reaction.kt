@@ -53,7 +53,7 @@ class Reaction<T>(
     private var hasValue = false
     private var last: T? = null
 
-    /** Created by the first delayed run; cancelled on [dispose]. */
+    /** Created by the first delayed run; canceled on [dispose]. */
     private var delayScope: CoroutineScope? = null
     private var delayedRun: Job? = null
 

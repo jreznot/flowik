@@ -177,7 +177,7 @@ class ObservableEntity<T : Any>(private val initial: T) : Observable {
      * @throws IllegalStateException    if the property is already exposed as something else.
      */
     fun <P : Any> nested(name: String): ObservableEntity<P> =
-        container(name, Access.NESTED) { ObservableEntity(requireObject<P>(name, propertyValue(name))) }
+        container(name, Access.NESTED) { ObservableEntity(requireObject(name, propertyValue(name))) }
 
     /**
      * Returns the [ObservableEntityList] for a list-of-objects property: the list
@@ -361,7 +361,7 @@ class ObservableEntity<T : Any>(private val initial: T) : Observable {
  * into `length` is never what the caller meant. Keeps [ObservableEntity]'s deep
  * accessors from silently producing a nonsense wrapper.
  */
-@Suppress("RemoveRedundantQualifierName")
+@Suppress("RemoveRedundantQualifierName", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
 private val ATOMIC_TYPES: List<Class<*>> = listOf(
     CharSequence::class.java,
     Number::class.java,

@@ -95,7 +95,7 @@ class ObservableEntityList<T : Any>(initial: List<T> = emptyList()) : Observable
 
     /** Drops one subscription for [item] — the occurrence that just left the list. */
     private fun unwatch(item: ObservableEntity<T>) {
-        val index = elementSubscriptions.indexOfFirst { (element, _) -> element === item }
+        val index = elementSubscriptions.indexOfFirst { [element, _] -> element === item }
         if (index >= 0) elementSubscriptions.removeAt(index).second.dispose()
     }
 }

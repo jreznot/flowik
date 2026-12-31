@@ -26,13 +26,13 @@ internal fun <T> matchedPairs(old: List<T>, new: List<T>): List<IntArray> {
     val pairs = ArrayList<IntArray>(prefix + suffix)
     for (i in 0 until prefix) pairs.add(intArrayOf(i, i))
     val middle = myers(old.subList(prefix, old.size - suffix), new.subList(prefix, new.size - suffix))
-    middle?.forEach { (x, y) -> pairs.add(intArrayOf(prefix + x, prefix + y)) }
+    middle?.forEach { [x, y] -> pairs.add(intArrayOf(prefix + x, prefix + y)) }
     for (i in suffix downTo 1) pairs.add(intArrayOf(old.size - i, new.size - i))
     return pairs
 }
 
 /**
- * Myers' diff: the matched `(aIndex, bIndex)` pairs of a shortest edit script
+ * Myers' diff: the matched `(aIndex, bIndex)` pairs of the shortest edit script
  * turning [a] into [b], or `null` when that script exceeds [MAX_DIFF_EDITS].
  */
 private fun <T> myers(a: List<T>, b: List<T>): List<IntArray>? {

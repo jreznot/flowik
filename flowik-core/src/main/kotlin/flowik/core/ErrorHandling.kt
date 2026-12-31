@@ -52,7 +52,7 @@ fun onReactionError(handler: (error: Throwable, source: Any) -> Unit): Disposabl
  * [Reaction] or [When].
  *
  * Mirrors MobX: by default the exception is logged and *not* re-thrown, so a
- * failing reaction never breaks the write that triggered it, nor the other
+ * failing reaction never breaks the Write that triggered it, nor the other
  * reactions scheduled alongside it. Tracking is left intact, so the reaction
  * runs again — and may well succeed — on the next dependency change.
  *

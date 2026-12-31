@@ -203,7 +203,7 @@ open class ObservableList<T>(initial: List<T> = emptyList()) :
             var position = 0
             var oldCursor = 0
             var newCursor = 0
-            for ((oldIndex, newIndex) in kept) {
+            for ([oldIndex, newIndex] in kept) {
                 val removed = oldIndex - oldCursor
                 val inserted = newIndex - newCursor
                 val replaced = minOf(removed, inserted)

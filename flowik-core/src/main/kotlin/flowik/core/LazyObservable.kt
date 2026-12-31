@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 import kotlin.reflect.KProperty
 
-// A lazy observable is started by a *read*, not by a write upstream — the one
+// A lazy observable is started by a *read*, not by a Write upstream — the one
 // thing neither `computed` nor `flowAction` does:
 //
 //   • computed { }  re-derives from tracked atoms; it cannot fetch.
@@ -39,8 +39,8 @@ fun interface SuspendSink<in T> {
 }
 
 /**
- * A value that is computed on first read and updated by pushes afterwards —
- * the core equivalent of mobx-utils' `lazyObservable`.
+ * A value that is computed on first read and updated by pushes afterward —
+ * the core equivalent of mobx-utils `lazyObservable`.
  *
  * Reading [value] (or its alias [current]) starts the computation and returns
  * `initial` until the first push arrives; every later push notifies dependents,
@@ -68,7 +68,7 @@ fun interface SuspendSink<in T> {
  * Only a read starts the computation. [subscribe] deliberately does not, so
  * wiring up a listener never triggers work.
  *
- * ### Reading causes a write
+ * ### Reading causes a Write
  *
  * The computation may push synchronously, from inside the very read that
  * started it. Two things make that safe: the body runs [untracked], so
@@ -96,8 +96,6 @@ sealed class LazyObservable<T>(
 
     override fun onBecomeUnobserved(listener: () -> Unit): Disposable = atom.onBecomeUnobserved(listener)
 
-    private val pendingAtom = ObservableValue(false, name?.let { "$it-pending" })
-
     private val errorAtom = ObservableValue<Throwable?>(null, name?.let { "$it-error" })
 
     /** `true` once a read has started the computation; cleared by [reset]. */
@@ -119,7 +117,8 @@ sealed class LazyObservable<T>(
      * The first push clears it; [lazyObservableAsync], where completion is
      * observable, also clears it when the body finishes or fails.
      */
-    val pending: ReadableObservable<Boolean> get() = pendingAtom
+    val pending: ReadableObservable<Boolean>
+        field = ObservableValue(false, name?.let { "$it-pending" })
 
     /**
      * What the computation failed with, or `null` — the rejected state of
@@ -155,7 +154,7 @@ sealed class LazyObservable<T>(
 
     /**
      * Re-invokes the computation, cancelling a run that is still in flight.
-     * Pushes from the cancelled run are ignored.
+     * Pushes from the canceled run are ignored.
      *
      * Does nothing if nobody has read the value yet: there is nothing to refresh
      * until the first read has started it, and that read will run the current
@@ -175,7 +174,7 @@ sealed class LazyObservable<T>(
         generation++
         action {
             atom.value = initial
-            pendingAtom.value = false
+            pending.value = false
             errorAtom.value = null
         }
     }
@@ -188,7 +187,7 @@ sealed class LazyObservable<T>(
     override fun dispose() {
         cancelRun()
         disposed = true
-        pendingAtom.value = false
+        pending.value = false
     }
 
     /** Notified on every push. Subscribing does *not* start the computation. */
@@ -205,7 +204,7 @@ sealed class LazyObservable<T>(
     /** Runs the computation of generation [gen]. Called inside [untracked]. */
     protected abstract fun run(gen: Long)
 
-    /** Cancels the run in flight, if the flavour has one to cancel. */
+    /** Cancels the run in flight if the flavor has one to cancel. */
     protected open fun cancelRun() {}
 
     /**
@@ -216,14 +215,14 @@ sealed class LazyObservable<T>(
         if (disposed || gen != generation) return
         action {
             atom.value = value
-            pendingAtom.value = false
+            pending.value = false
         }
     }
 
-    /** Marks the run of generation [gen] finished, whether or not it pushed. */
+    /** Marks the run of generation [gen] finished, whether it pushed. */
     protected fun settle(gen: Long) {
         if (disposed || gen != generation) return
-        pendingAtom.value = false
+        pending.value = false
     }
 
     /**
@@ -235,7 +234,7 @@ sealed class LazyObservable<T>(
         if (!disposed && gen == generation) {
             action {
                 errorAtom.value = error
-                pendingAtom.value = false
+                pending.value = false
             }
         }
         reportUncaught(this, error, onError)
@@ -251,7 +250,7 @@ sealed class LazyObservable<T>(
         cancelRun()
         val gen = ++generation
         action {
-            pendingAtom.value = true
+            pending.value = true
             errorAtom.value = null
         }
         // Untracked: the body's own reads belong to the body, not to whoever
@@ -261,7 +260,7 @@ sealed class LazyObservable<T>(
 }
 
 /**
- * The push-from-anywhere flavour: [compute] returns as soon as it has arranged
+ * The push-from-anywhere flavor: [compute] returns as soon as it has arranged
  * for values to arrive — typically by registering a callback — and [pending]
  * stays `true` until the first one does.
  */
@@ -283,7 +282,7 @@ private class DirectLazyObservable<T>(
 }
 
 /**
- * The coroutine flavour: one run at a time under [scope], cancelled and
+ * The coroutine flavor: one run at a time under [scope], canceled and
  * restarted by `refresh`, exactly like [FlowAction].
  */
 private class CoroutineLazyObservable<T>(
@@ -307,7 +306,7 @@ private class CoroutineLazyObservable<T>(
             } catch (e: Throwable) {
                 withContext(NonCancellable + mainContext) { fail(gen, e) }
             } finally {
-                // NonCancellable so the flag settles even when cancelled mid-suspend,
+                // NonCancellable so the flag settles even when canceled mid-suspend,
                 // mainContext so the mutation happens on the UI thread.
                 withContext(NonCancellable + mainContext) { settle(gen) }
             }
@@ -322,7 +321,7 @@ private class CoroutineLazyObservable<T>(
 
 /**
  * Create a [LazyObservable] whose [compute] pushes values through a plain
- * [Sink] — the right flavour for a callback or listener API:
+ * [Sink] — the right flavor for a callback or listener API:
  *
  * ```kotlin
  * val size = lazyObservable(0L) { sink -> watcher.onChange { sink(dir.size()) } }
@@ -355,7 +354,7 @@ fun <T> lazyObservable(
  * ```
  *
  * Only one run exists at a time: [LazyObservable.refresh] cancels the previous
- * one, and pushes that arrive from it afterwards are dropped.
+ * one, and pushes that arrive from it afterward are dropped.
  *
  * The scope is bound here rather than taken at the call site the way
  * [FlowAction] takes it, because a lazy observable has no call site — it starts
