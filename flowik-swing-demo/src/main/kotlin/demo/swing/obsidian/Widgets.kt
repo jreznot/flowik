@@ -19,12 +19,12 @@ import javax.swing.JPanel
 import javax.swing.SwingConstants
 
 /** An icon with a tooltip — what toolbars and the side rail are made of. */
-data class ToolIcon(val ikon: Ikon, val title: String)
+data class ToolIcon(val icon: Ikon, val title: String)
 
 /** A purple, underline-on-hover link label — Obsidian's in-editor link style. */
 fun linkLabel(
     text: String,
-    ikon: Ikon? = null,
+    labelIcon: Ikon? = null,
     fontSize: Float = 15f,
     onClick: () -> Unit
 ): JLabel = JLabel(text).apply {
@@ -33,7 +33,7 @@ fun linkLabel(
     cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
     horizontalAlignment = SwingConstants.CENTER
     alignmentX = Component.CENTER_ALIGNMENT
-    ikon?.let {
+    labelIcon?.let {
         icon = FontIcon.of(it, fontSize.toInt(), ACCENT)
         iconTextGap = 8
         horizontalTextPosition = SwingConstants.LEADING
@@ -75,7 +75,7 @@ internal fun row(
 
 /** Builds a row of purely decorative icon buttons. */
 internal fun toolIconRow(align: Int, vgap: Int, icons: List<ToolIcon>, vararg trailing: JComponent) =
-    row(align, 2, vgap, *(icons.map { IconButton(it.ikon, it.title) } + trailing).toTypedArray())
+    row(align, 2, vgap, *(icons.map { (val icon, val title) -> IconButton(icon, title) } + trailing).toTypedArray())
 
 internal fun verticalSeparator() = JPanel().apply {
     background = LINE

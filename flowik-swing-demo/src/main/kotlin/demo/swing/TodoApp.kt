@@ -9,21 +9,8 @@ import flowik.swing.*
 import org.kordamp.ikonli.Ikon
 import org.kordamp.ikonli.coreui.CoreUiFree
 import org.kordamp.ikonli.swing.FontIcon
-import java.awt.BorderLayout
-import java.awt.Color
-import java.awt.Component
-import java.awt.Cursor
-import java.awt.Dimension
-import java.awt.Font
-import java.awt.Graphics
-import java.awt.Graphics2D
-import java.awt.Point
-import java.awt.RenderingHints
-import java.awt.event.ActionEvent
-import java.awt.event.KeyEvent
-import java.awt.event.MouseAdapter
-import java.awt.event.MouseEvent
-import java.awt.event.MouseMotionAdapter
+import java.awt.*
+import java.awt.event.*
 import java.util.function.Supplier
 import javax.swing.*
 import javax.swing.border.EmptyBorder
@@ -35,7 +22,7 @@ fun main() {
 data class TodoItem(val text: String, val done: Boolean = false)
 
 /**
- * The colours the CoreUI glyphs are drawn in. Getters rather than values, so
+ * The colors the CoreUI glyphs are drawn in. Getters rather than values, so
  * they follow the look and feel installed in [todoDemo] instead of whatever was
  * in place when this file's classes happened to load.
  */
@@ -45,8 +32,8 @@ private val ACCENT: Color get() = UIManager.getColor("Component.accentColor") ?:
 private val DANGER: Color get() = Color(0xC7, 0x4A, 0x4A)
 
 /** A CoreUI glyph as a Swing [Icon]. */
-private fun coreUi(ikon: Ikon, size: Int = 14, color: Color = TEXT_FG): FontIcon =
-    FontIcon.of(ikon, size, color)
+private fun coreUi(icon: Ikon, size: Int = 14, color: Color = TEXT_FG): FontIcon =
+    FontIcon.of(icon, size, color)
 
 /** Row geometry. The hot zones and the renderer's icons are sized from these. */
 private const val ROW_HEIGHT = 28
@@ -77,13 +64,13 @@ private class RowHover {
 }
 
 /**
- * A borderless, icon-only button, drawn in the accent colour while [active].
+ * A borderless, icon-only button, drawn in the accent color while [active].
  *
- * The reaction that recolours the glyph belongs to the [PanelScope] that builds
+ * The reaction that recolors the glyph belongs to the [PanelScope] that builds
  * the button, so it is released with the rest of the window's bindings.
  */
 private fun PanelScope.IconButton(
-    ikon: Ikon,
+    icon: Ikon,
     tooltip: String,
     size: Int = 16,
     active: () -> Boolean = { false },
@@ -93,23 +80,23 @@ private fun PanelScope.IconButton(
     isFocusable = false
     putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_TOOLBAR_BUTTON)
     autoRun("iconButton.$tooltip") {
-        icon = coreUi(ikon, size, if (active()) ACCENT else MUTED_FG)
+        this.icon = coreUi(icon, size, if (active()) ACCENT else MUTED_FG)
     }
 }
 
 /**
  * An ordinary button with a leading CoreUI glyph.
  *
- * Swing only greys out generated disabled icons, which a font glyph is not, so
+ * Swing only grays out generated disabled icons, which a font glyph is not, so
  * the muted variant is supplied explicitly — these buttons do get disabled.
  */
 private fun PanelScope.IconTextButton(
     label: String,
-    ikon: Ikon,
+    icon: Ikon,
     onClick: () -> Unit
 ): JButton = Button(label, onClick).apply {
-    icon = coreUi(ikon, 14, UIManager.getColor("Button.foreground") ?: TEXT_FG)
-    disabledIcon = coreUi(ikon, 14, MUTED_FG)
+    this.icon = coreUi(icon, 14, UIManager.getColor("Button.foreground") ?: TEXT_FG)
+    disabledIcon = coreUi(icon, 14, MUTED_FG)
     iconTextGap = 6
 }
 
@@ -143,7 +130,7 @@ private class TodoList(
 
     /** Space toggles the selected row, Delete or Backspace removes it. */
     private fun installKeyBindings() {
-        val inputMap = getInputMap(JComponent.WHEN_FOCUSED)
+        val inputMap = getInputMap(WHEN_FOCUSED)
         inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), ACTION_TOGGLE)
         inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), ACTION_REMOVE)
         inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0), ACTION_REMOVE)
@@ -170,9 +157,9 @@ private class TodoList(
     private fun installMouseHandling() {
         addMouseListener(object : MouseAdapter() {
             override fun mouseClicked(e: MouseEvent) {
-                val hit = rowAt(e.point) ?: return
-                val item = listModel.getElementAt(hit.index)
-                when (hit.zone) {
+                (val index, val zone) = rowAt(e.point) ?: return
+                val item = listModel.getElementAt(index)
+                when (zone) {
                     RowZone.TOGGLE -> onToggle(item)
                     RowZone.REMOVE -> onRemove(item)
                     // Double-clicking the text means the same as hitting the circle.
@@ -223,17 +210,17 @@ private class TodoList(
     }
 
     override fun getToolTipText(event: MouseEvent): String? {
-        val hit = rowAt(event.point) ?: return null
-        return when (hit.zone) {
+        (val index, val zone) = rowAt(event.point) ?: return null
+        return when (zone) {
             RowZone.TOGGLE -> "Toggle done — or press Space"
             RowZone.REMOVE -> "Remove — or press Delete"
-            RowZone.TEXT -> listModel.getElementAt(hit.index)[TodoItem::text]
+            RowZone.TEXT -> listModel.getElementAt(index)[TodoItem::text]
         }
     }
 
     /**
      * Fill the viewport while empty, so the empty state has the whole area to
-     * centre itself in. Tracking the viewport with rows in the model would pin
+     * center itself in. Tracking the viewport with rows in the model would pin
      * the list to the visible height and stop it scrolling.
      */
     override fun getScrollableTracksViewportHeight(): Boolean = listModel.size() == 0
@@ -294,6 +281,7 @@ private class TodoCellRenderer(
     }
 
     /** A fixed-width holder, so icon columns line up with the hot zones. */
+    @Suppress("SameParameterValue")
     private fun iconSlot(width: Int) = JLabel().apply {
         horizontalAlignment = SwingConstants.CENTER
         preferredSize = Dimension(width, ICON_SIZE)
@@ -377,7 +365,7 @@ private fun TodoListPanel(
     }
 
     return JScrollPane(jList).apply {
-        // A short list would otherwise leave the panel colour showing under the
+        // A short list would otherwise leave the panel color showing under the
         // last row instead of the list's own background.
         viewport.background = jList.background
     }

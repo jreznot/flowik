@@ -39,7 +39,7 @@ private val TOO_MUCH = Color(0xE5, 0x48, 0x4D)
 private val ON_TRACK = Color(0x4C, 0xB0, 0x5A)
 private val CAPTION_FG: Color get() = UIManager.getColor("Label.foreground") ?: Color.LIGHT_GRAY
 
-private fun glyph(ikon: Ikon, size: Int, color: Color): FontIcon = FontIcon.of(ikon, size, color)
+private fun glyph(icon: Ikon, size: Int, color: Color): FontIcon = FontIcon.of(icon, size, color)
 
 class CoffeeStore : Store {
     /** The week, Monday first; the last day is today. Each day's cups is its own atom. */

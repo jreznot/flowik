@@ -2,7 +2,6 @@ package demo.swing.obsidian
 
 import flowik.core.MutableObservable
 import flowik.swing.BindingsPanel
-import java.awt.Component
 import javax.swing.Box
 import javax.swing.BoxLayout
 import javax.swing.border.CompoundBorder
@@ -35,19 +34,19 @@ class IconRail(
         border = CompoundBorder(MatteBorder(0, 0, 0, 1, LINE), EmptyBorder(6, 4, 6, 4))
 
         tools.forEach { tool ->
-            val button = IconButton(tool.ikon, tool.title) {
+            val button = IconButton(tool.icon, tool.title) {
                 selectedTool.value = tool.title
                 onSelect(tool)
             }
-            button.alignmentX = Component.CENTER_ALIGNMENT
+            button.alignmentX = CENTER_ALIGNMENT
             autoRun("rail.${tool.title}") { button.active = selectedTool.value == tool.title }
             add(button)
         }
 
         add(Box.createVerticalGlue())
 
-        footerTools.forEach { tool ->
-            add(IconButton(tool.ikon, tool.title).apply { alignmentX = Component.CENTER_ALIGNMENT })
+        footerTools.forEach { (val icon, val title) ->
+            add(IconButton(icon, title).apply { alignmentX = CENTER_ALIGNMENT })
         }
     }
 }

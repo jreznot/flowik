@@ -13,8 +13,8 @@ internal const val TAB_GROW_MS = 170
  * Interpolates from [from] to [to] over [duration], feeding every frame to
  * [onFrame] and running [onEnd] once the value has arrived.
  *
- * Built on FlatLaf's own [Animator], which the look and feel already uses for
- * its own effects — so animations honour the `flatlaf.animation` system
+ * Built on FlatLaf own [Animator], which the look and feel already uses for
+ * its own effects — so animations honor the `flatlaf.animation` system
  * property, and the returned animator can be [Animator.cancel]led to re-target
  * mid-flight *without* [onEnd] firing. That distinction matters when the end of
  * an animation triggers a state change, as it does when a tab finishes
