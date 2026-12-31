@@ -16,6 +16,10 @@ import java.awt.event.KeyEvent
 import javax.swing.*
 
 fun main() {
+    // A GraalVM native image has no java.home, but AWT's font setup needs one, and
+    // only asks the system's font config if <java.home>/lib exists. /usr qualifies.
+    if (System.getProperty("java.home") == null) System.setProperty("java.home", "/usr")
+
     obsidianDemo()
 }
 

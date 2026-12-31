@@ -1035,6 +1035,10 @@ Real, runnable demos live in the repo:
 
 - [`flowik-swing-demo`](flowik-swing-demo) — a Todo app showing list filtering, computed totals,
   keyboard navigation, and conditional visibility.
+  Its Obsidian-like demo also compiles to a native executable with GraalVM:
+  `./gradlew :flowik-swing-demo:runObsidianNative` (needs a C compiler and zlib headers, on Ubuntu
+  `sudo apt install gcc zlib1g-dev`; Gradle downloads GraalVM itself). The result is in
+  `flowik-swing-demo/build/native/nativeCompile` — keep the `.so` files next to `obsidian-demo`.
 - [`flowik-vaadin-demo`](flowik-vaadin-demo) — the same Todo app on Vaadin Flow with property
   delegates and two-way input bindings, a master/detail Employees page, and an
   [Obsidian-like note editor](flowik-vaadin-demo/src/main/kotlin/demo/vaadin/obsidian) ported from
