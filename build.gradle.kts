@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.2.20"
+    kotlin("jvm") version "2.5.0"
 }
 
 val publishedModules = setOf("flowik-core", "flowik-swing", "flowik-vaadin", "flowik-vaadin-testing", "flowik-intellij")
@@ -15,14 +15,6 @@ subprojects {
 
     kotlin {
         jvmToolchain(21)
-    }
-
-    // Bindings are passed as context parameters (a Kotlin 2.2 preview feature),
-    // so every module — and every consumer of the libraries — needs this on.
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        compilerOptions {
-            freeCompilerArgs.add("-XXLanguage:+ContextParameters")
-        }
     }
 
     tasks.test {

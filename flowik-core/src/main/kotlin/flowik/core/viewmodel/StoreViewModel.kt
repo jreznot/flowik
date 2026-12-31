@@ -82,7 +82,7 @@ class StoreViewModel<T : Any> internal constructor(override val model: T) : View
      * @throws IllegalArgumentException if [source] is not one of the store's atoms.
      */
     fun <P> property(source: MutableObservable<P>): ViewModelProperty<P> {
-        val name = atoms.entries.firstOrNull { (_, atom) -> atom === source }?.key
+        val name = atoms.entries.firstOrNull { [_, atom] -> atom === source }?.key
             ?: throw IllegalArgumentException(
                 "$source is not an atom of $modelTypeName — a view model can only buffer the model's own properties"
             )
@@ -105,7 +105,7 @@ class StoreViewModel<T : Any> internal constructor(override val model: T) : View
             val name = prop.name
             when (val holder = holderOf(prop)) {
                 is ObservableList<*>, is ObservableSet<*> -> rejected[name] =
-                    "Property '$name' of $modelTypeName is ${holder!!::class.simpleName}, a reactive collection " +
+                    "Property '$name' of $modelTypeName is ${holder::class.simpleName}, a reactive collection " +
                             "rather than a value — a view model cannot buffer one; edit it directly, or keep the " +
                             "edited copy in an atom of its own"
 

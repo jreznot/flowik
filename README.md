@@ -163,9 +163,8 @@ code throws away, `disposeOnClose(bindings)` for the top of the tree. A containe
 drops children as it runs (a tabbed area, a `ForEach`, a `Switch`) disposes what it removes, so the
 rule is simply *whoever creates a component owns it*.
 
-Context parameters are a Kotlin 2.2 preview feature, so a module using `flowik-swing` compiles with
-`-XXLanguage:+ContextParameters` — see [`Bindings`: where the subscriptions
-live](#bindings-where-the-subscriptions-live).
+Bindings are passed as context parameters, which are on by default from Kotlin 2.5; on older
+compilers see [`Bindings`: where the subscriptions live](#bindings-where-the-subscriptions-live).
 
 ### Using it from Vaadin (`flowik-vaadin`)
 
@@ -779,13 +778,12 @@ and the same line works on a Vaadin view. Being a receiver, it then satisfies th
 inside every one of its members. Groups also nest: `register(child)` hands a child group over, so one
 `dispose()` at the top releases the tree.
 
-Context parameters are a Kotlin 2.2 preview feature, so both the module and its consumers compile
-with:
+Context parameters are on by default from Kotlin 2.5. A consumer on Kotlin 2.4 compiles with:
 
 ```kotlin
 val compileKotlin: KotlinCompile by tasks
 compileKotlin.compilerOptions {
-    freeCompilerArgs.set(listOf("-XXLanguage:+ContextParameters"))
+    freeCompilerArgs.set(listOf("-Xcontext-parameters"))
 }
 ```
 
